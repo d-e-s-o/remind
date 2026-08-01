@@ -1,5 +1,5 @@
-Unreleased
-----------
+0.3.2
+-----
 - Added support for long for duration specifications (e.g., `minutes`)
 
 
