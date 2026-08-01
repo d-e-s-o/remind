@@ -27,7 +27,21 @@ fn parse_duration(s: &str) -> Result<Duration> {
 
   ensure!(!s.is_empty(), "duration cannot be empty");
 
-  for (suffix, multiplier) in [("h", 3600), ("m", 60), ("s", 1)] {
+  for (suffix, multiplier) in [
+    ("hours", 3600),
+    ("hour", 3600),
+    ("h", 3600),
+    ("minutes", 60),
+    ("minute", 60),
+    ("mins", 60),
+    ("min", 60),
+    ("m", 60),
+    ("seconds", 1),
+    ("second", 1),
+    ("secs", 1),
+    ("sec", 1),
+    ("s", 1),
+  ] {
     if let Some(pos) = remaining.find(suffix) {
       let (count, rest) = remaining.split_at(pos);
 
@@ -145,6 +159,7 @@ mod tests {
   /// Make sure that we can parse durations properly.
   #[test]
   fn duration_parsing() {
+    // Short forms.
     assert_eq!(parse_duration("1s").unwrap(), Duration::from_secs(1));
     assert_eq!(parse_duration("35s").unwrap(), Duration::from_secs(35));
     assert_eq!(parse_duration("2m").unwrap(), Duration::from_secs(120));
@@ -153,24 +168,58 @@ mod tests {
       Duration::from_secs(5 * 60 * 60)
     );
 
+    // Long hour suffixes.
+    assert_eq!(parse_duration("1hour").unwrap(), Duration::from_secs(3600));
+    assert_eq!(parse_duration("2hours").unwrap(), Duration::from_secs(7200));
+
+    // Long minute suffixes.
+    assert_eq!(parse_duration("1min").unwrap(), Duration::from_secs(60));
+    assert_eq!(parse_duration("2mins").unwrap(), Duration::from_secs(120));
+    assert_eq!(parse_duration("3minute").unwrap(), Duration::from_secs(180));
+    assert_eq!(
+      parse_duration("4minutes").unwrap(),
+      Duration::from_secs(240)
+    );
+
+    // Long second suffixes.
+    assert_eq!(parse_duration("1sec").unwrap(), Duration::from_secs(1));
+    assert_eq!(parse_duration("2secs").unwrap(), Duration::from_secs(2));
+    assert_eq!(parse_duration("3second").unwrap(), Duration::from_secs(3));
+    assert_eq!(parse_duration("4seconds").unwrap(), Duration::from_secs(4));
+
+    // Mixed forms.
     assert_eq!(
       parse_duration("1h2m3s").unwrap(),
       Duration::from_secs(3600 + 120 + 3)
     );
     assert_eq!(
-      parse_duration("1h30m").unwrap(),
+      parse_duration("1hour2minutes3seconds").unwrap(),
+      Duration::from_secs(3600 + 120 + 3)
+    );
+    assert_eq!(
+      parse_duration("1hours2mins3secs").unwrap(),
+      Duration::from_secs(3600 + 120 + 3)
+    );
+    assert_eq!(
+      parse_duration("1hour30min").unwrap(),
       Duration::from_secs(3600 + 1800)
     );
     assert_eq!(
-      parse_duration("1h30s").unwrap(),
+      parse_duration("1h30seconds").unwrap(),
       Duration::from_secs(3600 + 30)
     );
-    assert_eq!(parse_duration("5m10s").unwrap(), Duration::from_secs(310));
+    assert_eq!(
+      parse_duration("5minutes10sec").unwrap(),
+      Duration::from_secs(310)
+    );
 
     // Wrong ordering.
     assert!(parse_duration("30m1h").is_err());
+    assert!(parse_duration("1minute2hours").is_err());
     assert!(parse_duration("1s2m").is_err());
+    assert!(parse_duration("1second2minutes").is_err());
     assert!(parse_duration("1h2h").is_err());
+    assert!(parse_duration("1hour2hours").is_err());
 
     assert!(
       parse_duration("xxx")

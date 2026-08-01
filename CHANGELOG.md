@@ -1,3 +1,8 @@
+Unreleased
+----------
+- Added support for long for duration specifications (e.g., `minutes`)
+
+
 0.3.1
 -----
 - Added `at` sub-command for scheduling reminder at a specific time
